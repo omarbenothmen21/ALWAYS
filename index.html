@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Our Story • Forever & Always ❤️</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Great Vibes, Playfair Display, Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400..800;1,400..700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            script: ['"Great Vibes"', 'cursive'],
+            serif: ['"Playfair Display"', 'serif'],
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            velvet: '#0a040c',
+            rosegold: '#e8b4a0',
+            roseDeep: '#be123c',
+            roseGlow: '#fb7185',
+            goldSoft: '#f5d0a9',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background:
+        radial-gradient(circle at 15% 18%, rgba(190, 18, 60, 0.25), transparent 42%),
+        radial-gradient(circle at 85% 22%, rgba(232, 180, 160, 0.16), transparent 40%),
+        radial-gradient(circle at 50% 80%, rgba(159, 18, 57, 0.22), transparent 48%),
+        #0a040c;
+      color: #fdf2f8;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* Ambient animated canvas */
+    #ambient-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Velvet & rose-gold glassmorphism */
+    .glass-card {
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0.02) 100%);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(232, 180, 160, 0.22);
+      box-shadow:
+        0 20px 55px rgba(0, 0, 0, 0.5),
+        inset 0 1px 0 rgba(255, 240, 235, 0.18);
+    }
+
+    .glass-hover {
+      transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 0.4s ease,
+                  box-shadow 0.4s ease;
+    }
+
+    .glass-hover:hover {
+      transform: translateY(-6px);
+      border-color: rgba(251, 113, 133, 0.55);
+      box-shadow:
+        0 26px 65px rgba(190, 18, 60, 0.28),
+        0 0 28px rgba(232, 180, 160, 0.16),
+        inset 0 1px 0 rgba(255, 240, 235, 0.26);
+    }
+
+    /* Rose-gold gradient typography */
+    .rosegold-text {
+      background: linear-gradient(135deg, #fff5f5 0%, #fda4af 40%, #e8b4a0 75%, #f5d0a9 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* Heart pulse animation */
+    @keyframes heartPulse {
+      0%, 100% {
+        transform: scale(1);
+        filter: drop-shadow(0 0 12px rgba(244, 63, 94, 0.7));
+      }
+      50% {
+        transform: scale(1.14);
+        filter: drop-shadow(0 0 26px rgba(251, 113, 133, 0.95));
+      }
+    }
+
+    .heart-pulse {
+      animation: heartPulse 2.1s ease-in-out infinite;
+    }
+
+    /* Glowing heart connector line */
+    @keyframes lineShimmer {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 200% 50%; }
+    }
+
+    .connector-line {
+      background: linear-gradient(90deg, rgba(244, 63, 94, 0.2), #fb7185, #f5d0a9, #fb7185, rgba(244, 63, 94, 0.2));
+      background-size: 200% 100%;
+      animation: lineShimmer 3s linear infinite;
+      box-shadow: 0 0 18px rgba(251, 113, 133, 0.65);
+    }
+
+    /* Wrong password shake */
+    @keyframes shakeX {
+      0%, 100% { transform: translateX(0); }
+      16% { transform: translateX(-12px); }
+      32% { transform: translateX(10px); }
+      48% { transform: translateX(-8px); }
+      64% { transform: translateX(6px); }
+      80% { transform: translateX(-3px); }
+    }
+
+    .shake {
+      animation: shakeX 0.55s ease-in-out;
+    }
+
+    /* Lock screen exit */
+    .lock-exit {
+      opacity: 0;
+      transform: scale(1.06);
+      filter: blur(12px);
+      pointer-events: none;
+    }
+
+    /* Main content state */
+    .main-locked {
+      opacity: 0;
+      transform: translateY(24px);
+      pointer-events: none;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .main-unlocked {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+      transition: opacity 0.9s ease, transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Scroll reveal animations */
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Timeline glowing line */
+    .timeline-line {
+      background: linear-gradient(
+        180deg,
+        rgba(244, 63, 94, 0.08) 0%,
+        rgba(251, 113, 133, 0.9) 35%,
+        rgba(232, 180, 160, 0.9) 70%,
+        rgba(244, 63, 94, 0.08) 100%
+      );
+      box-shadow: 0 0 20px rgba(244, 63, 94, 0.45);
+    }
+
+    /* Polaroid image hover zoom */
+    .polaroid-img {
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .polaroid-card:hover .polaroid-img {
+      transform: scale(1.05);
+    }
+
+    /* Heart confetti burst particle */
+    .confetti-heart {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      font-size: 1.35rem;
+      will-change: transform, opacity;
+    }
+
+    /* Modal pop-in */
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.86) translateY(18px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .pop-in {
+      animation: popIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0a040c;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, #be123c, #e8b4a0);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="selection:bg-rose-500/40 selection:text-white">
+
+  <!-- Ambient Floating Hearts & Sparkles Canvas -->
+  <canvas id="ambient-canvas"></canvas>
+
+  <!-- 1. PASSWORD LOCK SCREEN -->
+  <div id="lock-screen" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0a040c]/88 backdrop-blur-xl transition-all duration-700 ease-out">
+    <div id="lock-card" class="glass-card w-full max-w-md rounded-[2rem] p-8 sm:p-10 text-center relative overflow-hidden">
+      <div class="absolute -top-20 left-1/2 -translate-x-1/2 w-60 h-60 bg-rose-500/20 rounded-full blur-3xl pointer-events-none"></div>
+
+      <!-- Heart Emblem -->
+      <div class="relative z-10 flex justify-center mb-5">
+        <div class="w-16 h-16 rounded-2xl bg-rose-500/15 border border-rosegold/35 flex items-center justify-center shadow-lg shadow-rose-500/20">
+          <svg class="w-9 h-9 text-rose-400 heart-pulse" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+          </svg>
+        </div>
+      </div>
+
+      <h1 class="relative z-10 font-script text-5xl sm:text-6xl rosegold-text leading-tight mb-2">
+        Forever & Always
+      </h1>
+      <p class="relative z-10 text-rose-100/80 text-sm sm:text-base mb-7">
+        Enter our special date to unlock our story.
+      </p>
+
+      <form id="password-form" class="relative z-10 space-y-4">
+        <input
+          id="password-input"
+          type="text"
+          inputmode="numeric"
+          autocomplete="off"
+          placeholder="DD/MM/YYYY"
+          class="w-full rounded-2xl bg-white/5 border border-rosegold/25 px-5 py-3.5 text-center text-lg tracking-widest text-white placeholder-white/30 focus:outline-none focus:border-rose-400 focus:ring-2 focus:ring-rose-400/30 transition"
+        />
+
+        <button
+          type="submit"
+          class="w-full rounded-2xl py-3.5 px-6 font-medium text-white bg-gradient-to-r from-rose-700 via-rose-500 to-rosegold hover:from-rose-600 hover:to-goldSoft shadow-lg shadow-rose-600/30 hover:shadow-rose-500/50 active:scale-[0.98] transition-all cursor-pointer"
+        >
+          Unlock Our Story ✨
+        </button>
+
+        <p id="error-message" class="text-sm text-rose-300 font-medium min-h-[22px] opacity-0 transition-opacity duration-300">
+          Wrong date, try again ya aaini 😌❤️
+        </p>
+
+        <p class="text-xs text-rose-100/45 pt-1">
+          Cute hint: the day we became official (DD/MM/YYYY)
+        </p>
+      </form>
+    </div>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <main id="main-content" class="relative z-10 main-locked">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 space-y-24 sm:space-y-28">
+
+      <!-- 2. HERO SECTION & LIVE RELATIONSHIP COUNTERS -->
+      <section class="text-center space-y-10 pt-2">
+        <div class="space-y-4">
+          <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs tracking-[0.22em] uppercase bg-rose-500/10 border border-rosegold/30 text-rosegold">
+            <span class="w-1.5 h-1.5 rounded-full bg-rose-400 animate-pulse"></span>
+            27/12/2025 • 04/04/2026
+          </span>
+          <h1 class="font-script text-6xl sm:text-7xl md:text-8xl rosegold-text leading-tight">
+            Our Story • Forever & Always
+          </h1>
+          <p class="font-serif italic text-base sm:text-xl text-rose-100/75 max-w-xl mx-auto">
+            Every second since we met has been my favorite chapter.
+          </p>
+        </div>
+
+        <!-- Two Live Ticking Counters -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
+          <!-- Counter 1: 27/12/2025 -->
+          <div class="glass-card glass-hover rounded-3xl p-6 sm:p-8 text-center">
+            <p class="text-xs uppercase tracking-[0.2em] text-rose-300/85 mb-1">First time we talked</p>
+            <p class="font-serif text-sm text-rosegold/90 mb-5">27 / 12 / 2025</p>
+            <div class="grid grid-cols-4 gap-2 sm:gap-3">
+              <div class="rounded-2xl bg-white/5 border border-white/10 py-3 px-1">
+                <div id="talk-days" class="font-serif text-2xl sm:text-3xl font-semibold text-white">0</div>
+                <div class="text-[11px] uppercase tracking-wider text-rose-200/60 mt-1">Days</div>
+              </div>
+              <div class="rounded-2xl bg-white/5 border border-white/10 py-3 px-1">
+                <div id="talk-hours" class="font-serif text-2xl sm:text-3xl font-semibold text-white">00</div>
+                <div class="text-[11px] uppercase tracking-wider text-rose-200/60 mt-1">Hrs</div>
+              </div>
+              <div class="rounded-2xl bg-white/5 border border-white/10 py-3 px-1">
+                <div id="talk-minutes" class="font-serif text-2xl sm:text-3xl font-semibold text-white">00</div>
+                <div class="text-[11px] uppercase tracking-wider text-rose-200/60 mt-1">Min</div>
+              </div>
+              <div class="rounded-2xl bg-white/5 border border-white/10 py-3 px-1">
+                <div id="talk-seconds" class="font-serif text-2xl sm:text-3xl font-semibold text-rosegold">00</div>
+                <div class="text-[11px] uppercase tracking-wider text-rose-200/60 mt-1">Sec</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Counter 2: 04/04/2026 -->
+          <div class="glass-card glass-hover rounded-3xl p-6 sm:p-8 text-center">
+            <p class="text-xs uppercase tracking-[0.2em] text-rosegold mb-1">The day we became official</p>
+            <p class="font-serif text-sm text-rose-300/90 mb-5">04 / 04 / 2026</p>
+            <div class="grid grid-cols-4 gap-2 sm:gap-3">
+              <div class="rounded-2xl bg-white/5 border border-white/10 py-3 px-1">
+                <div id="off-days" class="font-serif text-2xl sm:text-3xl font-semibold text-white">0</div>
+                <div class="text-[11px] uppercase tracking-wider text-rose-200/60 mt-1">Days</div>
+              </div>
+              <div class="rounded-2xl bg-white/5 border border-white/10 py-3 px-1">
+                <div id="off-hours" class="font-serif text-2xl sm:text-3xl font-semibold text-white">00</div>
+                <div class="text-[11px] uppercase tracking-wider text-rose-200/60 mt-1">Hrs</div>
+              </div>
+              <div class="rounded-2xl bg-white/5 border border-white/10 py-3 px-1">
+                <div id="off-minutes" class="font-serif text-2xl sm:text-3xl font-semibold text-white">00</div>
+                <div class="text-[11px] uppercase tracking-wider text-rose-200/60 mt-1">Min</div>
+              </div>
+              <div class="rounded-2xl bg-white/5 border border-white/10 py-3 px-1">
+                <div id="off-seconds" class="font-serif text-2xl sm:text-3xl font-semibold text-rose-400">00</div>
+                <div class="text-[11px] uppercase tracking-wider text-rose-200/60 mt-1">Sec</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. FEATURED COUPLE PHOTOS ("Us Two ❤️") -->
+      <section class="reveal space-y-10">
+        <div class="text-center space-y-2">
+          <h2 class="font-serif text-3xl sm:text-4xl rosegold-text">Us Two ❤️</h2>
+          <p class="text-sm sm:text-base text-rose-100/65">
+            Click <span class="text-rosegold font-medium">Upload / Change Photo</span> on either card to load your photos directly.
+          </p>
+        </div>
+
+        <div class="relative flex flex-col md:flex-row items-center justify-center gap-8 md:gap-0">
+          <!-- Left Card: Her -->
+          <div class="polaroid-card glass-card glass-hover w-full max-w-sm rounded-3xl p-4 pb-6 z-10 md:-rotate-2 hover:rotate-0">
+            <div class="relative aspect-[4/5] w-full overflow-hidden rounded-2xl bg-[#140819] border border-rosegold/20">
+              <img
+                id="her-photo"
+                src="958274585_1412440714134984_1576117031040672121_n.jpg"
+                alt="Her - Bara Zamer"
+                onerror=null; this.src='https://placehold.co/600x750/1b0a1f/fda4af?text=Her+Photo+%E2%9D%A4%EF%B8%8F';"
+                class="polaroid-img w-full h-full object-cover"
+              />
+              <label
+                for="her-upload"
+                class="absolute bottom-3 right-3 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-medium bg-black/70 hover:bg-rose-600/90 text-white backdrop-blur-md border border-rosegold/35 cursor-pointer transition shadow-lg"
+              >
+                <span>📷</span>
+                <span>Upload / Change Photo</span>
+              </label>
+              <input id="her-upload" type="file" accept="image/*" class="hidden" />
+            </div>
+            <div class="pt-4 px-1 text-center space-y-1">
+              <h3 class="font-serif text-2xl text-rose-200">Bara Zamer 😂❤️</h3>
+              <p class="text-[11px] text-rose-100/45 truncate">WhatsApp Image 2026-12-22 at 19.35.37_2.jpeg</p>
+            </div>
+          </div>
+
+          <!-- Glowing Heart Connector Line -->
+          <div class="flex md:flex-row flex-col items-center justify-center md:w-28 z-20 shrink-0">
+            <div class="connector-line w-[3px] h-10 md:w-full md:h-[3px] rounded-full"></div>
+            <div class="w-11 h-11 -my-2 md:-mx-3 rounded-full bg-[#16071b] border border-rose-400/50 flex items-center justify-center shadow-[0_0_24px_rgba(244,63,94,0.65)] shrink-0 z-10">
+              <span class="text-lg heart-pulse">❤️</span>
+            </div>
+            <div class="connector-line w-[3px] h-10 md:w-full md:h-[3px] rounded-full"></div>
+          </div>
+
+          <!-- Right Card: Him -->
+          <div class="polaroid-card glass-card glass-hover w-full max-w-sm rounded-3xl p-4 pb-6 z-10 md:rotate-2 hover:rotate-0">
+            <div class="relative aspect-[4/5] w-full overflow-hidden rounded-2xl bg-[#140819] border border-rosegold/20">
+              <img
+                id="him-photo"
+                src="957150377_1788355818926205_6684650563219669665_n.jpg"
+                alt="Him - Ya Aaini"
+                onerror="this.onerror=null; this.src='https://placehold.co/600x750/1b0a1f/e8b4a0?text=His+Photo+%E2%9D%A4%EF%B8%8F';"
+                class="polaroid-img w-full h-full object-cover"
+              />
+              <label
+                for="him-upload"
+                class="absolute bottom-3 right-3 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-medium bg-black/70 hover:bg-rose-600/90 text-white backdrop-blur-md border border-rosegold/35 cursor-pointer transition shadow-lg"
+              >
+                <span>📷</span>
+                <span>Upload / Change Photo</span>
+              </label>
+              <input id="him-upload" type="file" accept="image/*" class="hidden" />
+            </div>
+            <div class="pt-4 px-1 text-center space-y-1">
+              <h3 class="font-serif text-2xl text-rosegold">Ya Aaini 🥹❤️</h3>
+              <p class="text-[11px] text-rose-100/45 truncate">WhatsApp Image 2026-12-22 at 19.36.13_2.jpeg</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. GLOWING LOVE TIMELINE -->
+      <section class="reveal space-y-10">
+        <div class="text-center space-y-2">
+          <h2 class="font-serif text-3xl sm:text-4xl rosegold-text">Our Timeline</h2>
+          <p class="text-sm sm:text-base text-rose-100/65">Two unforgettable moments that started our forever.</p>
+        </div>
+
+        <div class="relative max-w-3xl mx-auto">
+          <div class="timeline-line absolute top-0 bottom-0 left-6 md:left-1/2 md:-translate-x-1/2 w-[3px] rounded-full"></div>
+
+          <div class="space-y-10">
+            <!-- Milestone 1 -->
+            <div class="relative flex flex-col md:flex-row md:items-center">
+              <div class="md:w-1/2 md:pr-10 pl-16 md:pl-0 md:text-right">
+                <div class="glass-card glass-hover rounded-3xl p-6">
+                  <span class="inline-block text-xs font-semibold tracking-widest uppercase text-rosegold mb-2">
+                    27/12/2025
+                  </span>
+                  <h3 class="font-serif text-2xl text-white mb-1.5">Bdina nhko ❤️</h3>
+                  <p class="text-sm text-rose-100/75 leading-relaxed">
+                    The night everything changed.
+                  </p>
+                </div>
+              </div>
+              <div class="absolute left-6 md:left-1/2 -translate-x-1/2 top-8 md:top-1/2 md:-translate-y-1/2 w-5 h-5 rounded-full bg-rose-500 border-4 border-[#0a040c] shadow-[0_0_20px_rgba(244,63,94,0.95)]"></div>
+              <div class="hidden md:block md:w-1/2"></div>
+            </div>
+
+            <!-- Milestone 2 -->
+            <div class="relative flex flex-col md:flex-row md:items-center">
+              <div class="hidden md:block md:w-1/2"></div>
+              <div class="absolute left-6 md:left-1/2 -translate-x-1/2 top-8 md:top-1/2 md:-translate-y-1/2 w-5 h-5 rounded-full bg-rosegold border-4 border-[#0a040c] shadow-[0_0_20px_rgba(232,180,160,0.95)]"></div>
+              <div class="md:w-1/2 md:pl-10 pl-16">
+                <div class="glass-card glass-hover rounded-3xl p-6">
+                  <span class="inline-block text-xs font-semibold tracking-widest uppercase text-rose-300 mb-2">
+                    04/04/2026
+                  </span>
+                  <h3 class="font-serif text-2xl text-white mb-1.5">Sohobtha ✨</h3>
+                  <p class="text-sm text-rose-100/75 leading-relaxed">
+                    The day you officially became mine.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. SIGNATURE WORDS CARDS -->
+      <section class="reveal space-y-10">
+        <div class="text-center space-y-2">
+          <h2 class="font-serif text-3xl sm:text-4xl rosegold-text">Signature Words</h2>
+          <p class="text-sm sm:text-base text-rose-100/65">The phrases that belong only to us.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="glass-card glass-hover rounded-3xl p-8 text-center relative overflow-hidden group">
+            <div class="absolute -right-8 -top-8 w-32 h-32 rounded-full bg-rose-500/15 blur-2xl group-hover:bg-rose-500/35 transition-all duration-500"></div>
+            <span class="text-xs uppercase tracking-[0.2em] text-rose-300/80">Her Most-Used Phrase</span>
+            <h3 class="font-script text-5xl sm:text-6xl text-rose-300 mt-3 mb-2 leading-tight">
+              “Bara zamer”
+            </h3>
+            <p class="text-sm text-rose-100/65 italic">Still makes me laugh every single time 😂❤️</p>
+          </div>
+
+          <div class="glass-card glass-hover rounded-3xl p-8 text-center relative overflow-hidden group">
+            <div class="absolute -right-8 -top-8 w-32 h-32 rounded-full bg-rosegold/20 blur-2xl group-hover:bg-rosegold/40 transition-all duration-500"></div>
+            <span class="text-xs uppercase tracking-[0.2em] text-rosegold/85">His Most-Used Phrase</span>
+            <h3 class="font-script text-5xl sm:text-6xl text-goldSoft mt-3 mb-2 leading-tight">
+              “Ya aaini”
+            </h3>
+            <p class="text-sm text-rose-100/65 italic">Because no other word feels close enough 🥹❤️</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. ENGLISH LOVE & THANK YOU LETTER -->
+      <section class="reveal max-w-3xl mx-auto">
+        <div class="glass-card rounded-[2rem] p-8 sm:p-12 relative overflow-hidden border-rosegold/30">
+          <div class="absolute -top-24 -left-24 w-64 h-64 bg-rose-600/18 rounded-full blur-3xl pointer-events-none"></div>
+          <div class="absolute -bottom-24 -right-24 w-64 h-64 bg-rosegold/14 rounded-full blur-3xl pointer-events-none"></div>
+
+          <div class="relative z-10 text-center space-y-6">
+            <span class="inline-block text-3xl">💌</span>
+            <h2 class="font-script text-5xl sm:text-6xl rosegold-text">For You, My Love</h2>
+            <div class="w-20 h-[2px] mx-auto bg-gradient-to-r from-transparent via-rosegold to-transparent"></div>
+            <p class="font-serif italic text-base sm:text-xl text-rose-50/92 leading-relaxed sm:leading-loose">
+              “From the very first night we started talking on 27/12/2025, to the magical day of 04/04/2026 when we officially became ours... Thank you for coming into my life, for every laugh, every silly 'bara zamer', and for making every ordinary day feel special. You are my favorite hello, my hardest goodbye, and my entire world. I love you more than words can ever say, ya aaini. Forever and always.”
+            </p>
+            <p class="font-script text-3xl text-rosegold pt-2">Always yours ❤️</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. INTERACTIVE SURPRISE BUTTON -->
+      <section class="reveal text-center pb-14 pt-2 space-y-6">
+        <button
+          id="surprise-btn"
+          type="button"
+          class="relative inline-flex items-center gap-3 px-8 py-4 rounded-full font-medium text-base sm:text-lg text-white bg-gradient-to-r from-rose-700 via-rose-500 to-rosegold shadow-[0_0_32px_rgba(244,63,94,0.45)] hover:shadow-[0_0_48px_rgba(232,180,160,0.65)] hover:scale-105 active:scale-95 transition-all cursor-pointer"
+        >
+          <span>Tap for a little reminder 💌</span>
+        </button>
+
+        <p class="text-xs text-rose-100/40 pt-4">
+          Our Story • 27/12/2025 — 04/04/2026 — Forever & Always
+        </p>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Surprise Reminder Modal -->
+  <div id="surprise-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/65 backdrop-blur-sm">
+    <div id="surprise-card" class="glass-card rounded-[2rem] p-8 sm:p-10 max-w-md w-full text-center border-rosegold/40">
+      <div class="text-5xl mb-4 heart-pulse">❤️</div>
+      <h3 class="font-script text-5xl rosegold-text mb-3">A Little Reminder</h3>
+      <p class="font-serif italic text-xl sm:text-2xl text-rose-50 leading-relaxed mb-7">
+        “No matter how many days pass, I'd still choose you every single time. ❤️”
+      </p>
+      <button
+        id="close-surprise"
+        type="button"
+        class="px-7 py-2.5 rounded-full text-sm font-medium bg-white/10 hover:bg-white/20 border border-rosegold/35 text-white transition cursor-pointer"
+      >
+        Forever & Always ✨
+      </button>
+    </div>
+  </div>
+
+  <script>
+    /* =================================================
+       1. AMBIENT FLOATING HEARTS & SPARKLES CANVAS
+       ================================================= */
+    const canvas = document.getElementById('ambient-canvas');
+    const ctx = canvas.getContext('2d');
+    let width = (canvas.width = window.innerWidth);
+    let height = (canvas.height = window.innerHeight);
+
+    const particles = [];
+    const PARTICLE_COUNT = Math.min(52, Math.floor(window.innerWidth / 26));
+
+    function createParticle() {
+      const isHeart = Math.random() < 0.38;
+      return {
+        x: Math.random() * width,
+        y: Math.random() * height,
+        size: isHeart ? Math.random() * 8 + 7 : Math.random() * 2.2 + 0.9,
+        speedY: Math.random() * 0.45 + 0.14,
+        speedX: (Math.random() - 0.5) * 0.28,
+        opacity: Math.random() * 0.45 + 0.15,
+        twinkleSpeed: Math.random() * 0.02 + 0.008,
+        phase: Math.random() * Math.PI * 2,
+        type: isHeart ? 'heart' : 'sparkle',
+        color: isHeart
+          ? (Math.random() < 0.65 ? '#fb7185' : '#e8b4a0')
+          : (Math.random() < 0.6 ? '#f5d0a9' : '#fff5f5'),
+      };
+    }
+
+    for (let i = 0; i < PARTICLE_COUNT; i++) {
+      particles.push(createParticle());
+    }
+
+    function drawHeart(x, y, size) {
+      ctx.beginPath();
+      const topCurveHeight = size * 0.3;
+      ctx.moveTo(x, y + topCurveHeight);
+      ctx.bezierCurveTo(x, y, x - size / 2, y, x - size / 2, y + topCurveHeight);
+      ctx.bezierCurveTo(x - size / 2, y + (size + topCurveHeight) / 2, x, y + (size + topCurveHeight) / 1.35, x, y + size);
+      ctx.bezierCurveTo(x, y + (size + topCurveHeight) / 1.35, x + size / 2, y + (size + topCurveHeight) / 2, x + size / 2, y + topCurveHeight);
+      ctx.bezierCurveTo(x + size / 2, y, x, y, x, y + topCurveHeight);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    function animateCanvas() {
+      ctx.clearRect(0, 0, width, height);
+
+      for (const p of particles) {
+        p.y -= p.speedY;
+        p.x += p.speedX + Math.sin(p.phase) * 0.15;
+        p.phase += p.twinkleSpeed;
+
+        if (p.y < -20) {
+          p.y = height + 20;
+          p.x = Math.random() * width;
+        }
+        if (p.x < -20) p.x = width + 20;
+        if (p.x > width + 20) p.x = -20;
+
+        const alpha = p.opacity * (0.65 + 0.35 * Math.sin(p.phase));
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = p.color;
+
+        if (p.type === 'heart') {
+          drawHeart(p.x, p.y, p.size);
+        } else {
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      requestAnimationFrame(animateCanvas);
+    }
+
+    window.addEventListener('resize', () => {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    });
+
+    /* =================================================
+       2. HEART CONFETTI BURST
+       ================================================= */
+    function triggerHeartBurst(originX, originY, count = 34) {
+      const emojis = ['❤️', '💖', '✨', '🌹', '💕', '🥹'];
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement('span');
+        el.className = 'confetti-heart';
+        el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+        el.style.left = `${originX}px`;
+        el.style.top = `${originY}px`;
+        document.body.appendChild(el);
+
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.45;
+        const speed = 100 + Math.random() * 190;
+        const dx = Math.cos(angle) * speed;
+        const dy = Math.sin(angle) * speed - 70;
+        const rot = (Math.random() - 0.5) * 380;
+        const duration = 950 + Math.random() * 650;
+
+        el.animate(
+          [
+            { transform: 'translate(-50%, -50%) scale(0.35) rotate(0deg)', opacity: 1 },
+            { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(1.25) rotate(${rot}deg)`, opacity: 0 },
+          ],
+          { duration, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' }
+        );
+
+        setTimeout(() => el.remove(), duration + 50);
+      }
+    }
+
+    /* =================================================
+       3. PASSWORD LOCK SCREEN
+       ================================================= */
+    const lockScreen = document.getElementById('lock-screen');
+    const lockCard = document.getElementById('lock-card');
+    const passwordForm = document.getElementById('password-form');
+    const passwordInput = document.getElementById('password-input');
+    const errorMessage = document.getElementById('error-message');
+    const mainContent = document.getElementById('main-content');
+
+    const validDates = new Set(['04/04/2026', '04042026', '4/4/2026']);
+
+    passwordForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = passwordInput.value.trim().replace(/\s+/g, '');
+
+      if (validDates.has(input)) {
+        errorMessage.classList.add('opacity-0');
+        triggerHeartBurst(window.innerWidth / 2, window.innerHeight / 2, 42);
+
+        lockScreen.classList.add('lock-exit');
+        setTimeout(() => {
+          lockScreen.style.display = 'none';
+          mainContent.classList.remove('main-locked');
+          mainContent.classList.add('main-unlocked');
+          observeReveals();
+        }, 650);
+      } else {
+        errorMessage.classList.remove('opacity-0');
+        lockCard.classList.remove('shake');
+        void lockCard.offsetWidth;
+        lockCard.classList.add('shake');
+        passwordInput.focus();
+      }
+    });
+
+    /* =================================================
+       4. LIVE RELATIONSHIP COUNTERS
+       ================================================= */
+    const talkedDate = new Date(2025, 11, 27, 0, 0, 0); // Dec 27, 2025
+    const officialDate = new Date(2026, 3, 4, 0, 0, 0);  // Apr 4, 2026
+
+    function pad(num) {
+      return String(num).padStart(2, '0');
+    }
+
+    function getElapsed(date) {
+      const now = new Date();
+      let diff = Math.max(0, Math.floor((now - date) / 1000));
+      const days = Math.floor(diff / 86400);
+      diff %= 86400;
+      const hours = Math.floor(diff / 3600);
+      diff %= 3600;
+      const minutes = Math.floor(diff / 60);
+      const seconds = diff % 60;
+      return { days, hours, minutes, seconds };
+    }
+
+    function updateCounters() {
+      const talk = getElapsed(talkedDate);
+      document.getElementById('talk-days').textContent = talk.days;
+      document.getElementById('talk-hours').textContent = pad(talk.hours);
+      document.getElementById('talk-minutes').textContent = pad(talk.minutes);
+      document.getElementById('talk-seconds').textContent = pad(talk.seconds);
+
+      const off = getElapsed(officialDate);
+      document.getElementById('off-days').textContent = off.days;
+      document.getElementById('off-hours').textContent = pad(off.hours);
+      document.getElementById('off-minutes').textContent = pad(off.minutes);
+      document.getElementById('off-seconds').textContent = pad(off.seconds);
+    }
+
+    /* =================================================
+       5. PHOTO UPLOAD / SWAP (FileReader)
+       ================================================= */
+    function bindPhotoUpload(inputId, imgId) {
+      const input = document.getElementById(inputId);
+      const img = document.getElementById(imgId);
+      input.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    bindPhotoUpload('her-upload', 'her-photo');
+    bindPhotoUpload('him-upload', 'him-photo');
+
+    /* =================================================
+       6. SMOOTH SCROLL REVEALS
+       ================================================= */
+    function observeReveals() {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-visible');
+              observer.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.14 }
+      );
+
+      document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
+    }
+
+    /* =================================================
+       7. SURPRISE REMINDER MODAL
+       ================================================= */
+    const surpriseBtn = document.getElementById('surprise-btn');
+    const surpriseModal = document.getElementById('surprise-modal');
+    const surpriseCard = document.getElementById('surprise-card');
+    const closeSurprise = document.getElementById('close-surprise');
+
+    surpriseBtn.addEventListener('click', () => {
+      const rect = surpriseBtn.getBoundingClientRect();
+      triggerHeartBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 36);
+      surpriseModal.classList.remove('hidden');
+      surpriseModal.classList.add('flex');
+      surpriseCard.classList.remove('pop-in');
+      void surpriseCard.offsetWidth;
+      surpriseCard.classList.add('pop-in');
+    });
+
+    function closeModal() {
+      surpriseModal.classList.add('hidden');
+      surpriseModal.classList.remove('flex');
+    }
+
+    closeSurprise.addEventListener('click', closeModal);
+    surpriseModal.addEventListener('click', (e) => {
+      if (e.target === surpriseModal) closeModal();
+    });
+
+    /* =================================================
+       8. START ON WINDOW LOAD
+       ================================================= */
+    window.onload = function () {
+      animateCanvas();
+      updateCounters();
+      setInterval(updateCounters, 1000);
+    };
+  </script>
+</body>
+</html>
